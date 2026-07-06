@@ -1,0 +1,33 @@
+# Lima VM for mikanos OS development
+# Ubuntu 20.04 LTS (ARM64) — matches the mikanos-build supported version.
+# The guest cross-compiles x86_64 UEFI binaries; QEMU inside the guest runs them.
+
+images:
+- location: "https://cloud-images.ubuntu.com/releases/20.04/release/ubuntu-20.04-server-cloudimg-arm64.img"
+  arch: "aarch64"
+
+cpus: 4
+memory: "6GiB"
+disk: "30GiB"
+
+# Mount the host osdev dir so source code is shared between macOS and the VM.
+mounts:
+- location: "/Users/kentafujimori/workspace/local/osdev"
+  writable: true
+
+# X11 forwarding so the QEMU window from inside the VM appears on macOS
+# (requires XQuartz on the host).
+ssh:
+  forwardX11: true
+  forwardX11Trusted: true
+
+# Pre-install build essentials on first boot.
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux -o pipefail
+    apt-get update
+    DEBIAN_FRONTEND=noninteractive apt-get install -y \
+      build-essential git ansible qemu-system-x86 python3 python3-pip \
+      wget curl unzip

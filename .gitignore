@@ -1,0 +1,11 @@
+# 上流リポジトリの clone / worktree (それぞれ自身の git で管理される)
+/mikanos/
+/mikanos-build-tools/
+/git-clone-mikanos-days/
+
+# ビルド成果物 (手順書どおりに再生成できる)
+/efi-disk/
+
+# ローカル環境固有
+.claude/settings.local.json
+.DS_Store
