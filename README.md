@@ -208,7 +208,7 @@ osdev/
 | 罠 | 何が起こる | どこで対処 |
 |---|---|---|
 | Ubuntu 20.04 標準に llvm-14 がない | `No package matching 'llvm-14-dev'` | 手順07 ステップ2 (LLVM 公式 apt) |
-| ansible playbook が `~/osbook` 期待 | `dest must be an existing dir` | 手順07 ステップ3 (シンボリックリンク) |
+| ansible playbook が `~/osbook` 期待 | `dest must be an existing dir` | 手順07 ステップ3 (~/osbook へ実コピー) |
 | 古 mikanos DSC が新 EDK II の lib class 未宣言 | `library class [RegisterFilterLib] is not found` | 手順07 ステップ6 |
 | EDK II HEAD が CET 命令使用、古 nasm 非対応 | nasm `instruction expected` | 手順07 ステップ7 (`edk2-stable202108`) |
 | ARM64 ホスト ld が x86_64 ELF 出力不可 | `ld: unrecognised emulation mode: elf_x86_64` | 手順07 ステップ8 (`TOOL_CHAIN_TAG = CLANGDWARF`) |

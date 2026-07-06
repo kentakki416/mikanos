@@ -17,7 +17,7 @@
 |---|---|---|
 | 1 | mikanos-build と mikanos を clone | 易 |
 | 2 | LLVM 14 を公式 apt リポジトリから導入 | ★ |
-| 3 | `~/osbook` シンボリックリンク作成 | ★ |
+| 3 | `~/osbook` を実コピーで作成 | ★ |
 | 4 | ansible-playbook で EDK II・ライブラリ導入 (15-20分) | 普通 |
 | 5 | mikanos を `osbook_day02a` タグに checkout | 易 |
 | 6 | `MikanLoaderPkg.dsc` に `RegisterFilterLib` 追加 | ★★ |
@@ -56,15 +56,17 @@ sudo ./llvm.sh 14
 dpkg -l | grep llvm-14-dev
 ```
 
-## 3. `~/osbook` シンボリックリンク作成 (★ ARM64 罠その2)
+## 3. `~/osbook` を実コピーで作成 (★ ARM64 罠その2)
 
-playbook 内で `$HOME/osbook/devenv/x86_64-elf` にライブラリをダウンロードする想定。
-我々のリポジトリ位置 (`workspace/local/osdev/mikanos-build-tools`) と異なるので **シンボリックリンクで橋渡し**する:
+playbook や `buildenv.sh` は `$HOME/osbook` 配下にファイルがある前提で動く。
+リポジトリの `mikanos-build-tools` を**実コピー**して用意する (symlink は使わない方針):
 
 ```bash
-ln -sfn /Users/kentafujimori/workspace/local/osdev/mikanos-build-tools ~/osbook
-ls -la ~/osbook/devenv/   # 中身が見えればOK
+cp -r /Users/kentafujimori/workspace/local/osdev/mikanos-build-tools ~/osbook
+ls ~/osbook/devenv/   # 中身が見えればOK
 ```
+
+> リポジトリ側の `mikanos-build-tools` を更新したときは `rm -rf ~/osbook` してコピーし直す。
 
 ## 4. ansible-playbook で EDK II・ライブラリ導入 (15-20分)
 
@@ -173,8 +175,9 @@ sed -i \
   -e "s|^TOOL_CHAIN_TAG.*|TOOL_CHAIN_TAG        = CLANGDWARF|" \
   Conf/target.txt
 
-# MikanLoaderPkg を edk2 に組み込み (シンボリックリンク)
-ln -sfn /Users/kentafujimori/workspace/local/osdev/mikanos/MikanLoaderPkg ./MikanLoaderPkg
+# MikanLoaderPkg を edk2 に実コピーで組み込み (symlink は使わない方針)
+rm -rf ./MikanLoaderPkg
+cp -r /Users/kentafujimori/workspace/local/osdev/mikanos/MikanLoaderPkg ./MikanLoaderPkg
 
 # ビルド環境セットアップ → ビルド
 source ~/osbook/devenv/buildenv.sh
@@ -188,6 +191,10 @@ build
 ```
 
 `file Loader.efi` で `PE32+ executable (EFI application) x86-64` と出れば OK。
+
+> **2 回目以降のビルドは `bash scripts/build-loader.sh` 1 発でよい**。
+> mikanos/MikanLoaderPkg の再コピー → build → efi-disk への配置まで自動で行われる
+> (実コピー方式の「編集が反映されない」弱点はこのスクリプトが塞ぐ)。
 
 ## 9. efi-disk に配置 → QEMU で実行
 
@@ -241,7 +248,7 @@ EDK II 版が大きいのは UefiLib などのライブラリも内包するた�
 |---|---|---|
 | `the playbook: ansible_provision.yml could not be found` | mikanos-build-tools 直下に存在しない | `cd mikanos-build-tools/devenv` してから実行 |
 | `No package matching 'llvm-14-dev'` | Ubuntu 20.04 標準に llvm-14 なし | 公式 apt リポジトリ追加 (ステップ 2) |
-| `dest '/home/.../osbook/devenv' must be an existing dir` | playbook 期待パスと clone 場所が違う | `~/osbook` シンボリックリンク作成 (ステップ 3) |
+| `dest '/home/.../osbook/devenv' must be an existing dir` | playbook 期待パスと clone 場所が違う | `~/osbook` を実コピーで作成 (ステップ 3) |
 | `library class [RegisterFilterLib] is not found` | EDK II が新 lib class を要求 | DSC に1行追加 (ステップ 6) |
 | nasm `instruction expected` (`rdsspq` 等) | EDK II HEAD の CET 命令を古 nasm が扱えない | `edk2-stable202108` に切替 (ステップ 7) |
 | `ld: unrecognised emulation mode: elf_x86_64` | ARM64 ホストの ld が x86_64 出力不可 | toolchain を `CLANGDWARF` に変更 (ステップ 8) |
