@@ -177,12 +177,14 @@ osdev/
 ├─ mikanos.yaml           ← Lima VM 定義 (Ubuntu 20.04 ARM64)
 ├─ efi-disk/              ← QEMU に起動ディスクとして渡すディレクトリ (fat:rw 方式)
 │  └─ EFI/BOOT/BOOTX64.EFI
-├─ mikanos-build-tools/   ← 公式ビルドスクリプト (mikanos-build を clone したもの)
-├─ mikanos/               ← MikanOS 本体ソース (clone、作業用)
-├─ git-clone-mikanos-days/ ← 全 day の模範解答を展開したもの (git worktree、読み専用)
+├─ mikanos-build-tools/   ← 公式ビルド環境一式 (mikanos-build のスナップショットを同梱)
+├─ mikanos/               ← MikanOS 本体ソース (別 git 管理、my-os ブランチが自分の作業)
+├─ git-clone-mikanos-days/ ← 全 day の模範解答 (git 管理外。下記スクリプトで再生成可)
 │  ├─ osbook_day02a/
 │  ├─ osbook_day02b/
 │  └─ ... (osbook_day30 まで 126 個)
+├─ scripts/
+│  └─ setup-mikanos-days.sh ← git-clone-mikanos-days/ を再生成するスクリプト
 └─ docs/
    ├─ setup/              ← 環境構築の作業手順 (番号順)
    │  ├─ 01-vm-setup.md
