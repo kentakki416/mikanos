@@ -1,9 +1,3 @@
-# あなたのOS本体 (独自の git 履歴を持つ別リポジトリとして管理)
-/mikanos/
-
-# 全 day の模範解答 (mikanos の履歴から scripts/setup-mikanos-days.sh で再生成可能)
-/git-clone-mikanos-days/
-
 # ビルド成果物 (手順書どおりに再生成できる)
 /efi-disk/
 
